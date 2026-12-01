@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import asyncio
 import html
 import json
 import logging
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -23,7 +25,7 @@ from web.legal_pages import build_legal_page
 configure_logging()
 logger = logging.getLogger(__name__)
 STATIC_DIR = PROJECT_ROOT / "web" / "static"
-BUILD_VERSION = "2026.11.30-relic-favicon-v1"
+BUILD_VERSION = "2026.12.01-discord-supervisor-v1"
 
 app = FastAPI(
     title="MCSERVER NETWORK┃HU",
@@ -96,10 +98,126 @@ def _render_legal(key: str) -> HTMLResponse:
     return HTMLResponse(template)
 
 
+def _discord_bot_enabled() -> bool:
+    """Return whether the Discord bot should run inside this web process."""
+    value = os.getenv("RUN_DISCORD_BOT", "false").strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
+def _web_worker_count() -> int:
+    """Read the configured worker count without failing on invalid input."""
+    try:
+        return max(1, int(os.getenv("WEB_CONCURRENCY", "1")))
+    except (TypeError, ValueError):
+        return 1
+
+
+async def _discord_bot_supervisor() -> None:
+    """Run the Discord bot and restart it after unexpected exits."""
+    retry_delay = 10
+    maximum_retry_delay = 120
+
+    while True:
+        try:
+            # Import lazily so the website can still start and serve pages
+            # even if a Discord-specific dependency is temporarily unavailable.
+            from bot.main import main as run_discord_bot
+
+            logger.info(
+                "Discord bot indítása",
+                extra={"event": "discord_bot_starting", "build": BUILD_VERSION},
+            )
+
+            await run_discord_bot()
+
+            logger.warning(
+                "A Discord bot főfolyamata leállt; újraindítás következik.",
+                extra={"event": "discord_bot_exited"},
+            )
+            retry_delay = 10
+
+        except asyncio.CancelledError:
+            logger.info(
+                "Discord bot felügyelő leállítva",
+                extra={"event": "discord_bot_supervisor_stopped"},
+            )
+            raise
+
+        except Exception:
+            logger.exception(
+                "A Discord bot hibával leállt; automatikus újraindítás következik.",
+                extra={"event": "discord_bot_crashed"},
+            )
+
+        logger.warning(
+            "Discord bot újraindítása %s másodperc múlva.",
+            retry_delay,
+            extra={"event": "discord_bot_restart_scheduled"},
+        )
+        await asyncio.sleep(retry_delay)
+        retry_delay = min(retry_delay * 2, maximum_retry_delay)
+
+
 @app.on_event("startup")
-def startup() -> None:
+async def startup() -> None:
     initialize_database()
     logger.info("A webkiszolgáló elindult", extra={"event": "web_started", "build": BUILD_VERSION})
+
+    app.state.discord_bot_task = None
+
+    if not _discord_bot_enabled():
+        logger.warning(
+            "A Discord bot indítása ki van kapcsolva (RUN_DISCORD_BOT nem true).",
+            extra={"event": "discord_bot_disabled"},
+        )
+        return
+
+    if not settings.discord_token:
+        logger.error(
+            "A Discord bot nem indítható el: hiányzik a DISCORD_TOKEN.",
+            extra={"event": "discord_bot_missing_token"},
+        )
+        return
+
+    worker_count = _web_worker_count()
+    if worker_count > 1:
+        logger.error(
+            "A Discord bot nem indult el, mert WEB_CONCURRENCY nagyobb mint 1. "
+            "Állítsd WEB_CONCURRENCY=1 értékre, hogy ne induljon el több botpéldány.",
+            extra={"event": "discord_bot_multiple_workers_blocked", "count": worker_count},
+        )
+        return
+
+    app.state.discord_bot_task = asyncio.create_task(
+        _discord_bot_supervisor(),
+        name="discord-bot-supervisor",
+    )
+    logger.info(
+        "Discord bot háttérfeladat elindítva",
+        extra={"event": "discord_task_created", "build": BUILD_VERSION},
+    )
+
+
+@app.on_event("shutdown")
+async def shutdown() -> None:
+    task = getattr(app.state, "discord_bot_task", None)
+    if task is None or task.done():
+        return
+
+    logger.info(
+        "Discord bot leállítása a webkiszolgáló leállásakor",
+        extra={"event": "discord_bot_shutdown_requested"},
+    )
+    task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
+    except Exception:
+        logger.exception(
+            "Hiba történt a Discord bot leállítása közben.",
+            extra={"event": "discord_bot_shutdown_failed"},
+        )
 
 
 def _page_key(path: str) -> str:
@@ -325,4 +443,12 @@ def sitemap_xml(request: Request) -> Response:
 @app.get("/health", include_in_schema=False)
 def health() -> dict[str, Any]:
     stats = db.get_stats()
-    return {"status": "ok", "build": BUILD_VERSION, "partners": stats["total"], "categories": len(stats["categories"])}
+    bot_task = getattr(app.state, "discord_bot_task", None)
+    return {
+        "status": "ok",
+        "build": BUILD_VERSION,
+        "partners": stats["total"],
+        "categories": len(stats["categories"]),
+        "discord_bot_enabled": _discord_bot_enabled(),
+        "discord_bot_task_running": bool(bot_task is not None and not bot_task.done()),
+    }

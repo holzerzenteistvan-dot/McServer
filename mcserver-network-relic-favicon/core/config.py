@@ -71,7 +71,8 @@ def load_settings() -> Settings:
         guild_id = None
 
     try:
-        web_port = int(os.getenv("WEB_PORT", "8000"))
+        # Renderen a PORT változó érkezik; helyben a WEB_PORT.
+        web_port = int(os.getenv("PORT") or os.getenv("WEB_PORT", "8000"))
     except ValueError:
         web_port = 8000
 
@@ -86,7 +87,7 @@ def load_settings() -> Settings:
         web_host=os.getenv("WEB_HOST", "0.0.0.0").strip() or "0.0.0.0",
         web_port=max(1, min(web_port, 65535)),
         admin_password=os.getenv("ADMIN_PASSWORD", "").strip(),
-        database_path=PROJECT_ROOT / "data" / "partners.db",
+        database_path=Path(os.getenv("DATABASE_PATH", "").strip() or PROJECT_ROOT / "data" / "partners.db"),
         categories_path=PROJECT_ROOT / "config" / "categories.json",
         log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
     )

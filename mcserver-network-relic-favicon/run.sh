@@ -3,7 +3,10 @@ set -Eeuo pipefail
 
 cd "$(dirname "$0")"
 
-if [[ ! -f .env ]]; then
+# Renderen (és minden olyan környezetben, ahol a beállítások környezeti változók)
+# nincs .env fájl. Ilyenkor nem másolunk mintát és nem állunk le.
+ON_HOSTED="${RENDER:-}"
+if [[ ! -f .env && -z "$ON_HOSTED" && -z "${DISCORD_TOKEN:-}" ]]; then
   cp .env.example .env
   echo "Létrehoztam a .env fájlt az .env.example alapján. Töltsd ki a Discord-, Groq- és adminadatokat, majd indítsd újra a ./run.sh paranccsal."
   exit 1
@@ -15,22 +18,38 @@ if [[ -z "$PYTHON_BOOTSTRAP" ]]; then
   exit 1
 fi
 
-if [[ ! -x .venv/bin/python ]]; then
-  echo "Python virtuális környezet létrehozása..."
-  "$PYTHON_BOOTSTRAP" -m venv .venv
+if [[ -n "$ON_HOSTED" ]]; then
+  # Renderen a függőségeket a buildCommand telepíti a rendszer Pythonjába.
+  PYTHON_BIN="$PYTHON_BOOTSTRAP"
+else
+  if [[ ! -x .venv/bin/python ]]; then
+    echo "Python virtuális környezet létrehozása..."
+    "$PYTHON_BOOTSTRAP" -m venv .venv
+  fi
+  PYTHON_BIN="$(pwd)/.venv/bin/python"
+  if ! "$PYTHON_BIN" -c "import fastapi, discord, groq, dotenv, uvicorn" >/dev/null 2>&1; then
+    echo "A projekt függőségeinek telepítése a saját .venv környezetbe..."
+    "$PYTHON_BIN" -m pip install --upgrade pip
+    "$PYTHON_BIN" -m pip install -r requirements.txt
+  fi
 fi
 
-PYTHON_BIN="$(pwd)/.venv/bin/python"
-if ! "$PYTHON_BIN" -c "import fastapi, discord, groq, dotenv, uvicorn" >/dev/null 2>&1; then
-  echo "A projekt függőségeinek telepítése a saját .venv környezetbe..."
-  "$PYTHON_BIN" -m pip install --upgrade pip
-  "$PYTHON_BIN" -m pip install -r requirements.txt
-fi
+# Render a $PORT-on keresztül várja a webszervert; helyben a WEB_PORT (alapérték 8000) a mérvadó.
+# A .env értékei csak akkor számítanak, ha nincs környezeti változó.
+read -r WEB_HOST WEB_PORT < <("$PYTHON_BIN" - << 'PY'
+import os
+from pathlib import Path
+from dotenv import dotenv_values
+values = dotenv_values(".env") if Path(".env").exists() else {}
+def pick(name, default):
+    return os.getenv(name) or values.get(name) or default
+host = pick("WEB_HOST", "0.0.0.0")
+port = os.getenv("PORT") or pick("WEB_PORT", "8000")
+print(host, port)
+PY
+)
 
-WEB_HOST="$("$PYTHON_BIN" -c "from dotenv import dotenv_values; print(dotenv_values('.env').get('WEB_HOST') or '0.0.0.0')")"
-WEB_PORT="$("$PYTHON_BIN" -c "from dotenv import dotenv_values; print(dotenv_values('.env').get('WEB_PORT') or '8000')")"
-
-if command -v ss >/dev/null 2>&1 && ss -ltnH "sport = :${WEB_PORT}" | grep -q .; then
+if [[ -z "$ON_HOSTED" ]] && command -v ss >/dev/null 2>&1 && ss -ltnH "sport = :${WEB_PORT}" | grep -q .; then
   echo "A ${WEB_PORT} TCP port már használatban van. Valószínűleg egy korábbi webkiszolgáló fut."
   echo "Állítsd le a régi run.sh folyamatot Ctrl+C-vel, vagy ellenőrizd: ss -ltnp sport = :${WEB_PORT}."
   exit 1

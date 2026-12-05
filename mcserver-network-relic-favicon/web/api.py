@@ -25,7 +25,7 @@ from web.auth import (
     require_admin,
 )
 from bot.invites import invite_code_from_url
-from bot.text_clean import clean_partner_summary, fallback_partner_summary
+from bot.text_clean import clean_partner_summary
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -40,7 +40,7 @@ def _public_partner(row: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": row["id"],
         "name": row["name"],
-        "description": clean_partner_summary(row.get("description") or "") or fallback_partner_summary("", row.get("category")),
+        "description": clean_partner_summary(row.get("description") or ""),
         "category": row["category"],
         "categories": row.get("categories") or [row["category"]],
         "tags": row["tags"],
@@ -80,7 +80,7 @@ def get_site_config() -> dict[str, str]:
     return {
         "community_name": "MCSERVER NETWORK┃HU",
         "community_description": "Magyar Minecraft-szerverek, partnerkedés és közösségi lehetőségek egy helyen.",
-        "build": "2026.11.30-legal-v1",
+        "build": "2026.12.05-atelier-01",
     }
 
 

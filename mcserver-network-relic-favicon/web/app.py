@@ -1,10 +1,8 @@
 from __future__ import annotations
 
-import asyncio
 import html
 import json
 import logging
-import os
 import re
 from pathlib import Path
 from typing import Any
@@ -19,13 +17,13 @@ from core.config import PROJECT_ROOT, settings
 from core.db import initialize_database
 from core.logging_config import configure_logging
 from web.api import admin_router, router
-from bot.text_clean import clean_partner_summary, fallback_partner_summary
+from bot.text_clean import clean_partner_summary
 from web.legal_pages import build_legal_page
 
 configure_logging()
 logger = logging.getLogger(__name__)
 STATIC_DIR = PROJECT_ROOT / "web" / "static"
-BUILD_VERSION = "2026.12.01-discord-supervisor-v1"
+BUILD_VERSION = "2026.12.05-atelier-01"
 
 app = FastAPI(
     title="MCSERVER NETWORK┃HU",
@@ -54,7 +52,7 @@ async def disable_stale_browser_cache(request, call_next):
     if request.url.path == "/" or request.url.path in {
         "/admin", "/partnerek", "/kitpvp", "/kingdoms", "/smp",
         "/minigames", "/oneblock", "/skypvp", "/duels", "/egyeb", "/health",
-        "/eula", "/adatkezeles", "/sutik", "/impresszum", "/404", "/robots.txt", "/sitemap.xml", "/favicon.ico",
+        "/eula", "/adatkezeles", "/sutik", "/impresszum", "/jatekmodok", "/404", "/robots.txt", "/sitemap.xml", "/favicon.ico",
     } or request.url.path.startswith("/static/") or request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
         response.headers["Pragma"] = "no-cache"
@@ -98,126 +96,10 @@ def _render_legal(key: str) -> HTMLResponse:
     return HTMLResponse(template)
 
 
-def _discord_bot_enabled() -> bool:
-    """Return whether the Discord bot should run inside this web process."""
-    value = os.getenv("RUN_DISCORD_BOT", "false").strip().lower()
-    return value in {"1", "true", "yes", "on"}
-
-
-def _web_worker_count() -> int:
-    """Read the configured worker count without failing on invalid input."""
-    try:
-        return max(1, int(os.getenv("WEB_CONCURRENCY", "1")))
-    except (TypeError, ValueError):
-        return 1
-
-
-async def _discord_bot_supervisor() -> None:
-    """Run the Discord bot and restart it after unexpected exits."""
-    retry_delay = 10
-    maximum_retry_delay = 120
-
-    while True:
-        try:
-            # Import lazily so the website can still start and serve pages
-            # even if a Discord-specific dependency is temporarily unavailable.
-            from bot.main import main as run_discord_bot
-
-            logger.info(
-                "Discord bot indítása",
-                extra={"event": "discord_bot_starting", "build": BUILD_VERSION},
-            )
-
-            await run_discord_bot()
-
-            logger.warning(
-                "A Discord bot főfolyamata leállt; újraindítás következik.",
-                extra={"event": "discord_bot_exited"},
-            )
-            retry_delay = 10
-
-        except asyncio.CancelledError:
-            logger.info(
-                "Discord bot felügyelő leállítva",
-                extra={"event": "discord_bot_supervisor_stopped"},
-            )
-            raise
-
-        except Exception:
-            logger.exception(
-                "A Discord bot hibával leállt; automatikus újraindítás következik.",
-                extra={"event": "discord_bot_crashed"},
-            )
-
-        logger.warning(
-            "Discord bot újraindítása %s másodperc múlva.",
-            retry_delay,
-            extra={"event": "discord_bot_restart_scheduled"},
-        )
-        await asyncio.sleep(retry_delay)
-        retry_delay = min(retry_delay * 2, maximum_retry_delay)
-
-
 @app.on_event("startup")
-async def startup() -> None:
+def startup() -> None:
     initialize_database()
     logger.info("A webkiszolgáló elindult", extra={"event": "web_started", "build": BUILD_VERSION})
-
-    app.state.discord_bot_task = None
-
-    if not _discord_bot_enabled():
-        logger.warning(
-            "A Discord bot indítása ki van kapcsolva (RUN_DISCORD_BOT nem true).",
-            extra={"event": "discord_bot_disabled"},
-        )
-        return
-
-    if not settings.discord_token:
-        logger.error(
-            "A Discord bot nem indítható el: hiányzik a DISCORD_TOKEN.",
-            extra={"event": "discord_bot_missing_token"},
-        )
-        return
-
-    worker_count = _web_worker_count()
-    if worker_count > 1:
-        logger.error(
-            "A Discord bot nem indult el, mert WEB_CONCURRENCY nagyobb mint 1. "
-            "Állítsd WEB_CONCURRENCY=1 értékre, hogy ne induljon el több botpéldány.",
-            extra={"event": "discord_bot_multiple_workers_blocked", "count": worker_count},
-        )
-        return
-
-    app.state.discord_bot_task = asyncio.create_task(
-        _discord_bot_supervisor(),
-        name="discord-bot-supervisor",
-    )
-    logger.info(
-        "Discord bot háttérfeladat elindítva",
-        extra={"event": "discord_task_created", "build": BUILD_VERSION},
-    )
-
-
-@app.on_event("shutdown")
-async def shutdown() -> None:
-    task = getattr(app.state, "discord_bot_task", None)
-    if task is None or task.done():
-        return
-
-    logger.info(
-        "Discord bot leállítása a webkiszolgáló leállásakor",
-        extra={"event": "discord_bot_shutdown_requested"},
-    )
-    task.cancel()
-    try:
-        await task
-    except asyncio.CancelledError:
-        pass
-    except Exception:
-        logger.exception(
-            "Hiba történt a Discord bot leállítása közben.",
-            extra={"event": "discord_bot_shutdown_failed"},
-        )
 
 
 def _page_key(path: str) -> str:
@@ -247,9 +129,7 @@ def _safe_icon_url(partner: dict[str, Any]) -> str | None:
 def _server_card(partner: dict[str, Any], categories_by_key: dict[str, dict[str, Any]]) -> str:
     name = html.escape(str(partner.get("name") or "Ismeretlen közösség"))
     cleaned_description = clean_partner_summary(str(partner.get("description") or ""))
-    if not cleaned_description:
-        cleaned_description = fallback_partner_summary("", partner.get("category"))
-    description = html.escape(cleaned_description)
+    description = html.escape(cleaned_description or "A hirdetésből nem áll rendelkezésre ellenőrizhető leírás.")
     icon_url = _safe_icon_url(partner)
     if icon_url:
         logo = f'<div class="server-logo"><img src="{html.escape(icon_url, quote=True)}" alt="{name} szerverikonja" loading="lazy" referrerpolicy="no-referrer"></div>'
@@ -261,40 +141,40 @@ def _server_card(partner: dict[str, Any], categories_by_key: dict[str, dict[str,
     for key in partner.get("categories") or [partner.get("category") or "other"]:
         category = categories_by_key.get(str(key))
         if category:
-            label = html.escape(f"{category['emoji']} {category['name']}")
+            label = html.escape(f"{category['name']}")
             color = html.escape(str(category["color"] or "#8993a4"), quote=True)
             category_tags.append(f'<span class="server-category-tag" style="--tag-color:{color}">{label}</span>')
     tags = "".join(f'<span class="server-keyword">{html.escape(str(tag))}</span>' for tag in (partner.get("tags") or [])[:4])
     tag_block = f'<div class="server-keywords">{tags}</div>' if tags else ""
     category_block = f'<div class="server-categories">{"".join(category_tags)}</div>'
-    warning = '<div class="server-warning">⚠ A meghívó jelenleg nem érvényes.</div>' if partner.get("status") == "expired_link" else ""
+    warning = '<div class="server-warning">A meghívó jelenleg nem érvényes.</div>' if partner.get("status") == "expired_link" else ""
     invite = _safe_invite_url(partner)
     if invite:
-        join = f'<a class="join-server-button" href="{html.escape(invite, quote=True)}" target="_blank" rel="noopener noreferrer">Csatlakozás <span>↗</span></a>'
+        join = f'<a class="join-server-button" href="{html.escape(invite, quote=True)}" target="_blank" rel="noopener noreferrer">Megnézem a Discordot <span>↗</span></a>'
     else:
         join = '<span class="invite-unavailable">Meghívó nem elérhető</span>'
     member_count = partner.get("member_count")
     online_count = partner.get("online_count")
-    members = html.escape(f"{int(member_count):,}".replace(",", " ")) if member_count is not None else "—"
-    online = html.escape(f"{int(online_count):,}".replace(",", " ")) if online_count is not None else "—"
+    members = html.escape(f"{int(member_count):,}".replace(",", " ")) if member_count is not None else "nincs adat"
+    online = html.escape(f"{int(online_count):,}".replace(",", " ")) if online_count is not None else "nincs adat"
     return (
         '<article class="server-card">'
         f'<div class="server-card-top">{logo}<div class="server-name-group"><h3 class="server-name">{name}</h3>'
-        '<span class="server-type">DISCORD COMMUNITY</span></div><span class="server-mark" title="Partnerközösség">✦</span></div>'
+        '<span class="server-type">DISCORD MEGHÍVÓ</span></div><span class="server-mark" title="Partnerközösség" aria-label="Partnerközösség"></span></div>'
         f'<p class="server-description">{description}</p>{category_block}{tag_block}{warning}'
-        f'<div class="server-card-footer"><div class="player-metrics"><span class="player-count">♟ {members}</span>'
-        f'<span class="online-count"><i class="online-indicator"></i>{online}</span></div>{join}</div></article>'
+        f'<div class="server-card-footer"><div class="player-metrics"><span class="discord-members" title="A Discord által közölt, hozzávetőleges taglétszám.">Discord-tag <strong>{members}</strong></span>'
+        f'<span class="online-count" title="A Discord által közölt, hozzávetőleges online jelenléti adat."><i class="online-indicator"></i>{online} online</span></div>{join}</div></article>'
     )
 
 
 def _render_partner_content(page_key: str, partners: list[dict[str, Any]], categories: list[dict[str, Any]]) -> str:
     if page_key == "home":
-        return '<div class="empty-directory"><div class="empty-glyph">✦</div><h3>Fedezd fel a magyar Minecraft-közösségeket</h3><p>Válassz játékmódot a fenti világok közül.</p></div>'
+        return '<div class="empty-directory"><h3>Fedezd fel a magyar Minecraft-közösségeket</h3><p>Válassz játékmódot a fenti világok közül.</p></div>'
 
     categories_by_key = {item["key"]: item for item in categories}
     if not partners:
         return (
-            '<div class="empty-directory"><div class="empty-glyph">✧</div>'
+            '<div class="empty-directory">'
             '<h3>Még nincs megjeleníthető partner</h3>'
             '<p>Amint új partnerhirdetés érkezik, itt fog megjelenni.</p></div>'
         )
@@ -307,7 +187,7 @@ def _render_partner_content(page_key: str, partners: list[dict[str, Any]], categ
             if not group:
                 continue
             assigned_ids.update(int(partner["id"]) for partner in group)
-            emoji = html.escape(str(category["emoji"]))
+            emoji = html.escape(str(category["name"])[:1].upper())
             name = html.escape(str(category["name"]))
             color = html.escape(str(category["color"] or "#8993a4"), quote=True)
             cards = "".join(_server_card(partner, categories_by_key) for partner in group)
@@ -344,7 +224,7 @@ def _render_index(path: str) -> HTMLResponse:
     initial_partners = []
     for partner in partners:
         item = dict(partner)
-        item["description"] = clean_partner_summary(str(partner.get("description") or "")) or fallback_partner_summary("", partner.get("category"))
+        item["description"] = clean_partner_summary(str(partner.get("description") or ""))
         initial_partners.append(item)
     initial_payload = {
         "page": page_key,
@@ -388,6 +268,11 @@ def homepage() -> HTMLResponse:
 @app.get("/skypvp", include_in_schema=False)
 @app.get("/duels", include_in_schema=False)
 @app.get("/egyeb", include_in_schema=False)
+@app.get("/jatekmodok", include_in_schema=False)
+def modes_page() -> HTMLResponse:
+    return HTMLResponse((STATIC_DIR / "jatekmodok.html").read_text(encoding="utf-8"))
+
+
 @app.get("/partnerek", include_in_schema=False)
 def themed_page(request: Request) -> HTMLResponse:
     return _render_index(request.url.path)
@@ -434,7 +319,7 @@ def robots_txt() -> PlainTextResponse:
 @app.get("/sitemap.xml", include_in_schema=False)
 def sitemap_xml(request: Request) -> Response:
     base = str(request.base_url).rstrip("/")
-    routes = ["/", "/partnerek", "/kitpvp", "/kingdoms", "/smp", "/minigames", "/oneblock", "/skypvp", "/duels", "/egyeb", "/eula", "/adatkezeles", "/sutik", "/impresszum"]
+    routes = ["/", "/partnerek", "/jatekmodok", "/kitpvp", "/kingdoms", "/smp", "/minigames", "/oneblock", "/skypvp", "/duels", "/egyeb", "/eula", "/adatkezeles", "/sutik", "/impresszum"]
     urls = "".join(f"<url><loc>{html.escape(base + route)}</loc></url>" for route in routes)
     body = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
     return Response(content=body, media_type="application/xml")
@@ -443,12 +328,4 @@ def sitemap_xml(request: Request) -> Response:
 @app.get("/health", include_in_schema=False)
 def health() -> dict[str, Any]:
     stats = db.get_stats()
-    bot_task = getattr(app.state, "discord_bot_task", None)
-    return {
-        "status": "ok",
-        "build": BUILD_VERSION,
-        "partners": stats["total"],
-        "categories": len(stats["categories"]),
-        "discord_bot_enabled": _discord_bot_enabled(),
-        "discord_bot_task_running": bool(bot_task is not None and not bot_task.done()),
-    }
+    return {"status": "ok", "build": BUILD_VERSION, "partners": stats["total"], "categories": len(stats["categories"])}

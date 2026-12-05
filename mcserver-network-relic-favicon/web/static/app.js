@@ -1,6 +1,6 @@
 (() => {
   window.__mcPartnerAppStarted = false;
-  const BUILD_VERSION = "20261130-ratefix-11";
+  const BUILD_VERSION = "20261205-atlas-01";
   const CATEGORY_ROUTES = {
     kitpvp: "/kitpvp",
     kingdoms: "/kingdoms",
@@ -14,58 +14,58 @@
 
   const PAGE_THEMES = {
     home: {
-      key: "home", theme: "home", code: "MC / HU", visual: "A KÖZÖSSÉG JELKÉPE",
-      kicker: "MCSERVER NETWORK┃HU / MAGYAR MINECRAFT KÖZÖSSÉG", top: "A magyar szerverek", bottom: "közös köteléke.",
-      description: "Magyar Minecraft-szervereket keresel? Fedezd fel a kisebb és nagyobb közösségeket, csatlakozz a Discordhoz, vagy mutasd be saját szerveredet az MCSERVER NETWORK┃HU közösségében.",
-      listingKicker: "MCSERVER NETWORK┃HU / SZERVERKERESŐ", listingTitle: "A hálózat", listingTail: "világai",
-      listingDescription: "Válassz játékmódot, és fedezd fel a partnerközösségeket.", empty: "Még nincs megjeleníthető partner.",
+      key: "home", theme: "home", code: "MC / HU", visual: "JÁTÉKMÓD",
+      kicker: "MCSERVER NETWORK┃HU / SZERVERKÖZÖSSÉGEK", top: "Magyar Minecraft-szerverek", bottom: "egy helyen.",
+      description: "Böngéssz magyar Minecraft-szerverek között. Szűrj játékmód szerint, olvasd el a bemutatkozásokat, majd lépj be a kiválasztott közösség Discordjára.",
+      listingKicker: "MCSERVER NETWORK┃HU / SZERVERKERESŐ", listingTitle: "A magyar", listingTail: "közösségek",
+      listingDescription: "Szerverek egy helyen, kereshetően és játékmód szerint rendezve.", empty: "Jelenleg nincs megjeleníthető partner.",
     },
     kitpvp: {
-      key: "kitpvp", theme: "kitpvp", code: "MC / 001", visual: "ARÉNA KIVÁLASZTVA",
-      kicker: "MCSERVER NETWORK┃HU / KITPVP ARÉNA", top: "A harc itt", bottom: "kezdődik.",
-      description: "Találd meg a következő arénádat. Fedezd fel a közösség KitPvP szervereit, ismerd meg a játékosokat, és csatlakozz a harchoz.",
+      key: "kitpvp", theme: "kitpvp", code: "MC / 001", visual: "JÁTÉKMÓD",
+      kicker: "MCSERVER NETWORK┃HU / KITPVP ARÉNA", top: "KitPvP", bottom: "szerverek.",
+      description: "KitPvP szervereket keresel? Nézd át a listát, hasonlítsd össze a közösségeket, majd nyisd meg a kiválasztott szerver Discordját.",
       listingKicker: "PARTNEREK / KITPVP", listingTitle: "KitPvP", listingTail: "szerverek",
-      listingDescription: "Válogatott közösségek, készen a következő harcra.", empty: "Most még nincs KitPvP partner a listában.",
+      listingDescription: "A KitPvP kategóriába sorolt magyar szerverek.", empty: "Most még nincs KitPvP partner a listában.",
     },
     kingdoms: {
-      key: "kingdoms", theme: "kingdoms", code: "MC / 002", visual: "BIRODALOM FELFEDEZVE",
-      kicker: "MCSERVER NETWORK┃HU / KIRÁLYSÁGOK", top: "Építs egy", bottom: "birodalmat.",
-      description: "Alapíts királyságot, köss szövetségeket, és írd át a térkép történetét. Fedezd fel a Kingdoms közösségeket.",
-      listingKicker: "PARTNEREK / KINGDOMS", listingTitle: "Kingdoms", listingTail: "birodalmak", listingDescription: "Klánok, szövetségek és új meghódítandó világok.", empty: "Most még nincs Kingdoms partner a listában.",
+      key: "kingdoms", theme: "kingdoms", code: "MC / 002", visual: "JÁTÉKMÓD",
+      kicker: "MCSERVER NETWORK┃HU / KIRÁLYSÁGOK", top: "Kingdoms", bottom: "szerverek.",
+      description: "Kingdoms szervereket keresel? Itt találod a kategóriába sorolt magyar közösségeket és a hozzájuk tartozó Discord-meghívókat.",
+      listingKicker: "PARTNEREK / KINGDOMS", listingTitle: "Kingdoms", listingTail: "birodalmak", listingDescription: "Kingdoms szerverek és a hozzájuk tartozó közösségek.", empty: "Most még nincs Kingdoms partner a listában.",
     },
     smp: {
-      key: "smp", theme: "smp", code: "MC / 003", visual: "TÚLÉLŐVILÁG", kicker: "MCSERVER NETWORK┃HU / SMP KÖZÖSSÉGEK",
-      top: "Együtt épül", bottom: "a világ.", description: "Kezdd újra a túlélést egy aktív közösségben. Építkezz, fedezz fel, kereskedj, és alkoss maradandót más játékosokkal.",
-      listingKicker: "PARTNEREK / SMP", listingTitle: "SMP", listingTail: "közösségek", listingDescription: "Túlélővilágok, építők és barátságos közösségek.", empty: "Most még nincs SMP partner a listában.",
+      key: "smp", theme: "smp", code: "MC / 003", visual: "JÁTÉKMÓD", kicker: "MCSERVER NETWORK┃HU / SMP KÖZÖSSÉGEK",
+      top: "SMP", bottom: "szerverek.", description: "SMP szerverek, ahol a túlélés és a közös építkezés áll a középpontban. Nézd meg a közösségek saját bemutatkozását.",
+      listingKicker: "PARTNEREK / SMP", listingTitle: "SMP", listingTail: "közösségek", listingDescription: "SMP szerverek, túlélővilágok és közös építkezés.", empty: "Most még nincs SMP partner a listában.",
     },
     minigames: {
-      key: "minigames", theme: "minigames", code: "MC / 004", visual: "MINIJÁTÉKOK", kicker: "MCSERVER NETWORK┃HU / MINIGAMES",
-      top: "Egy világ,", bottom: "végtelen játék.", description: "Rövid körök, nagy kihívások és rengeteg közös élmény. Találd meg a kedvenc minijáték-szerveredet.",
-      listingKicker: "PARTNEREK / MINIGAMES", listingTitle: "Minigames", listingTail: "szerverek", listingDescription: "Változatos játékmódok és pörgős közösségek.", empty: "Most még nincs Minigames partner a listában.",
+      key: "minigames", theme: "minigames", code: "MC / 004", visual: "JÁTÉKMÓD", kicker: "MCSERVER NETWORK┃HU / MINIGAMES",
+      top: "Minigames", bottom: "szerverek.", description: "Minigames közösségeket gyűjtöttünk ide. Válassz szervert, és a részletekért nyisd meg a hozzá tartozó Discordot.",
+      listingKicker: "PARTNEREK / MINIGAMES", listingTitle: "Minigames", listingTail: "szerverek", listingDescription: "Minigames szerverek és többféle játéklehetőség.", empty: "Most még nincs Minigames partner a listában.",
     },
     oneblock: {
-      key: "oneblock", theme: "oneblock", code: "MC / 005", visual: "EGY BLOKKBÓL INDULVA", kicker: "MCSERVER NETWORK┃HU / ONEBLOCK",
-      top: "Egyetlen blokk.", bottom: "Új kaland.", description: "A semmiből építs saját világot. Fedezd fel az OneBlock szervereket, fejlődj lépésről lépésre, és alkoss valami különlegeset.",
-      listingKicker: "PARTNEREK / ONEBLOCK", listingTitle: "OneBlock", listingTail: "világok", listingDescription: "Kreatív fejlődés egyetlen blokkból indulva.", empty: "Most még nincs OneBlock partner a listában.",
+      key: "oneblock", theme: "oneblock", code: "MC / 005", visual: "JÁTÉKMÓD", kicker: "MCSERVER NETWORK┃HU / ONEBLOCK",
+      top: "OneBlock", bottom: "szerverek.", description: "OneBlock szerverek egy helyen. Nézd meg, mely közösségek tartoznak ehhez a játékmódhoz.",
+      listingKicker: "PARTNEREK / ONEBLOCK", listingTitle: "OneBlock", listingTail: "világok", listingDescription: "OneBlock szerverek, egyetlen blokkból induló fejlődéssel.", empty: "Most még nincs OneBlock partner a listában.",
     },
     skypvp: {
-      key: "skypvp", theme: "skypvp", code: "MC / 006", visual: "ÉGI SZIGETEK", kicker: "MCSERVER NETWORK┃HU / SKY PVP",
-      top: "A csata", bottom: "az égben vár.", description: "Harcolj lebegő szigeteken, szerezz felszerelést, és bizonyíts a magasban. Fedezd fel a SkyPvP közösségeket.",
-      listingKicker: "PARTNEREK / SKY PVP", listingTitle: "SkyPvP", listingTail: "szerverek", listingDescription: "Lebegő szigetek, izgalmas harcok és ritka loot.", empty: "Most még nincs SkyPvP partner a listában.",
+      key: "skypvp", theme: "skypvp", code: "MC / 006", visual: "JÁTÉKMÓD", kicker: "MCSERVER NETWORK┃HU / SKY PVP",
+      top: "SkyPvP", bottom: "szerverek.", description: "SkyPvP közösségeket keresel? Böngészd át a magyar szervereket, és csatlakozz a kiválasztott Discordhoz.",
+      listingKicker: "PARTNEREK / SKY PVP", listingTitle: "SkyPvP", listingTail: "szerverek", listingDescription: "SkyPvP szerverek a kategóriába sorolt közösségektől.", empty: "Most még nincs SkyPvP partner a listában.",
     },
     duels: {
-      key: "duels", theme: "duels", code: "MC / 007", visual: "PÁRBAJRA KÉSZ", kicker: "MCSERVER NETWORK┃HU / PÁRBAJ ARÉNA",
-      top: "Ketten léptek be.", bottom: "Egy győztes lesz.", description: "Állj ki más játékosok ellen, finomítsd a technikád, és találd meg a következő párbajodat a Duels szervereken.",
-      listingKicker: "PARTNEREK / DUELS", listingTitle: "Duels", listingTail: "arénák", listingDescription: "Párbajok, kompetitív játékmenet és skillalapú kihívások.", empty: "Most még nincs Duels partner a listában.",
+      key: "duels", theme: "duels", code: "MC / 007", visual: "JÁTÉKMÓD", kicker: "MCSERVER NETWORK┃HU / PÁRBAJ ARÉNA",
+      top: "Duels", bottom: "szerverek.", description: "Duels szerverek és párbajközösségek. A listában megtalálod a bemutatkozásokat és az elérhető meghívókat.",
+      listingKicker: "PARTNEREK / DUELS", listingTitle: "Duels", listingTail: "arénák", listingDescription: "Duels szerverek és párbajra épülő játékmódok.", empty: "Most még nincs Duels partner a listában.",
     },
     other: {
-      key: "other", theme: "other", code: "MC / 008", visual: "ÚJ KALANDOK", kicker: "MCSERVER NETWORK┃HU / TOVÁBBI VILÁGOK",
-      top: "A következő", bottom: "kalandod vár.", description: "Egyedi játékmódok és különleges közösségek, amelyek nem férnek bele egyetlen kategóriába sem. Fedezd fel őket.",
-      listingKicker: "PARTNEREK / EGYÉB JÁTÉKMÓDOK", listingTitle: "Egyéb", listingTail: "közösségek", listingDescription: "Különleges szerverek és új élmények.", empty: "Most még nincs további partner a listában.",
+      key: "other", theme: "other", code: "MC / 008", visual: "JÁTÉKMÓD", kicker: "MCSERVER NETWORK┃HU / TOVÁBBI VILÁGOK",
+      top: "Egyéb", bottom: "szerverek.", description: "Ebbe a kategóriába azok a közösségek kerülnek, amelyek más játékmódhoz nem sorolhatók egyértelműen.",
+      listingKicker: "PARTNEREK / EGYÉB JÁTÉKMÓDOK", listingTitle: "Egyéb", listingTail: "közösségek", listingDescription: "Azok a közösségek, amelyek másik kategóriába nem illenek.", empty: "Most még nincs további partner a listában.",
     },
     all: {
-      key: "all", theme: "all", code: "MC / 000", visual: "KÖZÖSSÉGEK FELFEDEZÉSE", kicker: "MCSERVER NETWORK┃HU / SZERVERLISTA",
-      top: "Találd meg a", bottom: "következő világod.", description: "Fedezd fel a teljes Minecraft partnerhálózatot. Keress játékmód, szervernév vagy címke alapján, és csatlakozz a neked való közösséghez.",
+      key: "all", theme: "all", code: "MC / 000", visual: "JÁTÉKMÓD", kicker: "MCSERVER NETWORK┃HU / SZERVERLISTA",
+      top: "Összes", bottom: "partner szerver.", description: "A teljes partnerlista. Keress név vagy leírás alapján, rendezd a találatokat, és szűkíts játékmód szerint.",
       listingKicker: "MCSERVER NETWORK┃HU / ÖSSZES SZERVER", listingTitle: "Összes", listingTail: "partner", listingDescription: "Minden közösség egy helyen, kategóriák szerint rendezve.", empty: "Még nincs megjeleníthető partner.",
     },
   };
@@ -77,16 +77,16 @@
   const pathSlug = path === "/partnerek" ? "all" : path === "/" ? "home" : path === "/egyeb" ? "other" : path.slice(1);
   const slug = document.body.dataset.page || bootstrap.page || pathSlug;
   const page = PAGE_THEMES[slug] || PAGE_THEMES.home;
-  const CAT_COLORS = { kitpvp: "#e2a932", kingdoms: "#b983ea", smp: "#7cc25b", minigames: "#6a8fee", oneblock: "#4fd0b0", skypvp: "#8cc6f4", duels: "#e2514a", other: "#dc8e62" };
+  const CAT_COLORS = { kitpvp: "#c08b5e", kingdoms: "#b98257", smp: "#cb9b6b", minigames: "#a97950", oneblock: "#d0a779", skypvp: "#b18a67", duels: "#bd8055", other: "#9c704d" };
   const DEFAULT_CATEGORIES = [
-    { key: "kitpvp", name: "KitPvP", emoji: "⚡", color: CAT_COLORS.kitpvp, count: 0 },
-    { key: "kingdoms", name: "Kingdoms", emoji: "👑", color: CAT_COLORS.kingdoms, count: 0 },
-    { key: "smp", name: "SMP", emoji: "👥", color: CAT_COLORS.smp, count: 0 },
-    { key: "minigames", name: "Minigames", emoji: "🎮", color: CAT_COLORS.minigames, count: 0 },
-    { key: "oneblock", name: "OneBlock", emoji: "🌍", color: CAT_COLORS.oneblock, count: 0 },
-    { key: "skypvp", name: "SkyPvP", emoji: "☁️", color: CAT_COLORS.skypvp, count: 0 },
-    { key: "duels", name: "Duels", emoji: "⚔️", color: CAT_COLORS.duels, count: 0 },
-    { key: "other", name: "Egyéb", emoji: "🪽", color: CAT_COLORS.other, count: 0 },
+    { key: "kitpvp", name: "KitPvP", emoji: "", color: CAT_COLORS.kitpvp, count: 0 },
+    { key: "kingdoms", name: "Kingdoms", emoji: "", color: CAT_COLORS.kingdoms, count: 0 },
+    { key: "smp", name: "SMP", emoji: "", color: CAT_COLORS.smp, count: 0 },
+    { key: "minigames", name: "Minigames", emoji: "", color: CAT_COLORS.minigames, count: 0 },
+    { key: "oneblock", name: "OneBlock", emoji: "", color: CAT_COLORS.oneblock, count: 0 },
+    { key: "skypvp", name: "SkyPvP", emoji: "", color: CAT_COLORS.skypvp, count: 0 },
+    { key: "duels", name: "Duels", emoji: "", color: CAT_COLORS.duels, count: 0 },
+    { key: "other", name: "Egyéb", emoji: "", color: CAT_COLORS.other, count: 0 },
   ];
   const state = {
     partners: Array.isArray(bootstrap.partners) ? bootstrap.partners : [],
@@ -113,7 +113,7 @@
   }
 
   function categoryFor(key) {
-    const found = state.categories.find((category) => category.key === key) || { key, name: key, emoji: "✧", color: "#cfb594" };
+    const found = state.categories.find((category) => category.key === key) || { key, name: key, emoji: "", color: "#cfb594" };
     return { ...found, color: CAT_COLORS[key] || found.color };
   }
 
@@ -147,10 +147,10 @@
     const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetch(url, { cache: "no-store", signal: controller.signal });
-      if (!response.ok) throw new Error(`${url} – HTTP ${response.status}`);
+      if (!response.ok) throw new Error(`${url} | HTTP ${response.status}`);
       return await response.json();
     } catch (error) {
-      if (error.name === "AbortError") throw new Error(`${url} – a kérés időtúllépés miatt leállt (${timeoutMs / 1000} mp).`);
+      if (error.name === "AbortError") throw new Error(`${url} | a kérés időtúllépés miatt leállt (${timeoutMs / 1000} mp).`);
       throw error;
     } finally {
       window.clearTimeout(timeout);
@@ -177,18 +177,23 @@
     $("hero-description").textContent = page.description;
     $("visual-label-text").textContent = page.visual;
     $("hero-page-code").textContent = page.code;
+    if ($("scene-category-label")) $("scene-category-label").textContent = page.listingTitle + " · " + page.listingTail;
+    if ($("hero-bottom-code")) $("hero-bottom-code").textContent = page.code;
     $("listing-kicker").textContent = page.listingKicker;
     $("listing-title").replaceChildren(document.createTextNode(page.listingTitle + " "));
     $("listing-title").append(node("span", "", page.listingTail));
     $("listing-description").textContent = page.listingDescription;
     document.title = page.key === "home"
-      ? "MCSERVER NETWORK┃HU – Magyar Minecraft közösség"
-      : `${page.listingTitle} ${page.listingTail} – MCSERVER NETWORK┃HU`;
+      ? "MCSERVER NETWORK┃HU | Magyar Minecraft-szerverek"
+      : `${page.listingTitle} ${page.listingTail} | MCSERVER NETWORK┃HU`;
     document.querySelector('meta[name="description"]').setAttribute("content", page.description);
     document.querySelector('meta[property="og:title"]').setAttribute("content", document.title);
     document.querySelector('meta[property="og:description"]').setAttribute("content", page.description);
     document.querySelectorAll("[data-nav]").forEach((link) => {
       link.classList.toggle("is-active", link.dataset.nav === page.key);
+    });
+    document.querySelectorAll(".ribbon-link").forEach((link) => {
+      link.classList.toggle("is-current", link.getAttribute("href") === window.location.pathname);
     });
     if (page.key === "all") $("hero-primary-action").setAttribute("href", "#servers");
     $("year-now").textContent = String(new Date().getFullYear());
@@ -209,71 +214,103 @@
 
   function createPartnerCard(partner) {
     const card = node("article", "server-card");
-    card.dataset.cat = partnerCategories(partner)[0];
+    card.dataset.cat = partnerCategories(partner)[0] || "other";
+    card.style.setProperty("--card-order", String(Math.max(0, state.partners.indexOf(partner))));
+
     const top = node("div", "server-card-top");
     const logo = node("div", "server-logo");
     const iconUrl = safeIconUrl(partner.icon_url);
     if (iconUrl) {
       const image = node("img");
       image.src = iconUrl;
-      image.alt = `${partner.name} szerverikonja`;
+      image.alt = `${partner.name || "Szerver"} Discord-ikonja`;
       image.loading = "lazy";
       image.referrerPolicy = "no-referrer";
-      image.addEventListener("error", () => { logo.replaceChildren(node("span", "", (partner.name || "?").slice(0, 1).toUpperCase())); });
+      image.addEventListener("error", () => {
+        logo.replaceChildren(node("span", "", (partner.name || "?").slice(0, 1).toLocaleUpperCase("hu")));
+      }, { once: true });
       logo.append(image);
-    } else logo.append(node("span", "", (partner.name || "?").slice(0, 1).toUpperCase()));
+    } else {
+      logo.append(node("span", "", (partner.name || "?").slice(0, 1).toLocaleUpperCase("hu")));
+    }
 
     const nameGroup = node("div", "server-name-group");
     nameGroup.append(node("h3", "server-name", partner.name || "Ismeretlen közösség"));
-    nameGroup.append(node("span", "server-type", "DISCORD COMMUNITY"));
+    nameGroup.append(node("span", "server-type", "KÖZÖSSÉGI ADATLAP"));
     top.append(logo, nameGroup);
-    const verified = node("span", "server-mark", "✦");
-    verified.title = "Partnerközösség";
-    top.append(verified);
+    const partnerMark = node("span", "server-mark", "");
+    partnerMark.title = "Partnerközösség";
+    partnerMark.setAttribute("aria-label", "Partnerközösség");
+    top.append(partnerMark);
     card.append(top);
 
-    card.append(node("p", "server-description", partner.description || "Ehhez a szerverhez még nem tartozik leírás."));
+    const description = String(partner.description || "").trim();
+    card.append(node("p", "server-description", description || "Ehhez a közösséghez jelenleg nincs ellenőrizhető leírás."));
+    card.setAttribute("data-reveal", "up");
+    card.setAttribute("aria-label", `${partner.name || "Minecraft közösség"} partneradatlap`);
 
     const categories = node("div", "server-categories");
     partnerCategories(partner).forEach((key) => {
       const category = categoryFor(key);
-      const tag = node("span", "server-category-tag", `${category.emoji} ${category.name}`);
-      tag.style.setProperty("--tag-color", category.color || "#8993a4");
-      categories.append(tag);
+      categories.append(node("span", "server-category-tag", category.name));
     });
-    card.append(categories);
+    if (categories.childElementCount) card.append(categories);
 
     const tags = node("div", "server-keywords");
-    (partner.tags || []).slice(0, 4).forEach((tag) => tags.append(node("span", "server-keyword", tag)));
+    (Array.isArray(partner.tags) ? partner.tags : []).slice(0, 4).forEach((tag) => {
+      const cleanTag = String(tag || "").trim();
+      if (cleanTag) tags.append(node("span", "server-keyword", cleanTag));
+    });
     if (tags.childElementCount) card.append(tags);
 
-    if (partner.status === "expired_link") card.append(node("div", "server-warning", "⚠ A meghívó jelenleg nem érvényes."));
+    if (partner.status === "expired_link") {
+      card.append(node("div", "server-warning", "A Discord-meghívó jelenleg nem érvényes."));
+    }
 
     const footer = node("div", "server-card-footer");
-    const playerInfo = node("div", "player-metrics");
-    playerInfo.append(node("span", "player-count", `♟ ${formatNumber(partner.member_count)}`));
+    const metrics = node("div", "player-metrics");
+    const discordMembers = node("span", "discord-members");
+    discordMembers.title = "A Discord által közölt, hozzávetőleges taglétszám.";
+    discordMembers.append(document.createTextNode("Discord-tag "));
+    discordMembers.append(node("strong", "", formatNumber(partner.member_count)));
     const online = node("span", "online-count");
+    online.title = "A Discord által közölt, hozzávetőleges online jelenléti adat.";
     online.append(node("i", "online-indicator"));
-    online.append(document.createTextNode(formatNumber(partner.online_count)));
-    playerInfo.append(online);
-    footer.append(playerInfo);
+    online.append(document.createTextNode(`${formatNumber(partner.online_count)} online`));
+    metrics.append(discordMembers, online);
+    footer.append(metrics);
+
     const invite = safeInviteUrl(partner.invite_url);
     if (invite) {
-      const join = node("a", "join-server-button", "Csatlakozás");
+      const join = node("a", "join-server-button", "Megnézem a Discordot");
       join.href = invite;
       join.target = "_blank";
       join.rel = "noopener noreferrer";
       join.append(node("span", "", "↗"));
-      join.setAttribute("aria-label", `${partner.name} Discord-szerveréhez csatlakozás`);
+      join.setAttribute("aria-label", `${partner.name || "A közösség"} Discord-szerverének megnyitása`);
       footer.append(join);
-    } else footer.append(node("span", "invite-unavailable", "Meghívó nem elérhető"));
+    } else {
+      footer.append(node("span", "invite-unavailable", "Meghívó nem elérhető"));
+    }
     card.append(footer);
     return card;
   }
 
   function formatNumber(value) {
-    if (value === null || value === undefined || Number.isNaN(Number(value))) return "—";
+    if (value === null || value === undefined || Number.isNaN(Number(value))) return "nincs adat";
     return new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 }).format(Number(value));
+  }
+
+  function renderHomeSpotlights() {
+    const grid = $("home-spotlight-grid");
+    if (!grid) return;
+    grid.replaceChildren();
+    const newest = visiblePartners().slice(0, 3);
+    if (!newest.length) {
+      grid.append(node("div", "spotlight-placeholder", "Jelenleg nincs megjeleníthető partnerközösség."));
+      return;
+    }
+    newest.forEach((partner) => grid.append(createPartnerCard(partner)));
   }
 
   function renderPartners() {
@@ -282,7 +319,6 @@
     $("result-count").textContent = `${formatNumber(partners.length)} ${partners.length === 1 ? "partner szerver" : "partner szerver"}`;
     if (!partners.length) {
       const empty = node("div", "empty-directory");
-      empty.append(node("div", "empty-glyph", "✧"));
       empty.append(node("h3", "", page.empty));
       empty.append(node("p", "", state.query ? "Próbálj más keresőkifejezést vagy töröld a szűrőt." : "Amint új partnerhirdetés érkezik, itt fog megjelenni."));
       contentArea.append(empty);
@@ -297,7 +333,7 @@
         const section = node("section", "directory-category-group");
         section.dataset.cat = category.key;
         const heading = node("div", "directory-category-heading");
-        const badge = node("span", "category-heading-emoji", category.emoji);
+        const badge = node("span", "category-heading-emoji", (category.name || "?").slice(0, 1).toLocaleUpperCase("hu"));
         badge.style.setProperty("--category-color", category.color || "#8993a4");
         const titleWrap = node("div", "");
         titleWrap.append(node("h3", "", category.name));
@@ -353,12 +389,11 @@
 
       // Render server cards as soon as the essential partner endpoint responds.
       // A slow statistics or site-config request must never keep the page skeleton visible.
-      const partnerData = page.key === "home"
-        ? []
-        : await fetchJson(`/api/partners?${params}`, 9000);
+      const partnerData = await fetchJson(`/api/partners?${params}`, 9000);
       state.partners = Array.isArray(partnerData) ? partnerData : [];
       if (!state.categories.length) state.categories = DEFAULT_CATEGORIES.map((item) => ({ ...item }));
       if (page.key !== "home") renderPartners();
+      else renderHomeSpotlights();
       contentArea.setAttribute("aria-busy", "false");
 
       const [categoryResult, statsResult, siteResult] = await Promise.allSettled([
@@ -383,6 +418,7 @@
       document.querySelector('meta[property="og:site_name"]').setAttribute("content", communityName);
       renderModeCounts();
       if (page.key !== "home") renderPartners();
+      else renderHomeSpotlights();
 
       const auxiliaryFailed = [categoryResult, statsResult, siteResult].some((item) => item.status !== "fulfilled");
       if (auxiliaryFailed && !silent) showToast("A szerverlista betöltődött. Egy kiegészítő adat most nem érhető el.");
@@ -415,15 +451,6 @@
       if (page.key !== "home") { event.preventDefault(); searchInput.focus(); }
     }
   });
-  const mobileToggle = $("mobile-menu-toggle");
-  mobileToggle.addEventListener("click", () => {
-    const opened = document.body.classList.toggle("mobile-nav-open");
-    mobileToggle.setAttribute("aria-expanded", String(opened));
-  });
-  document.querySelectorAll(".primary-nav a").forEach((link) => link.addEventListener("click", () => {
-    document.body.classList.remove("mobile-nav-open");
-    mobileToggle.setAttribute("aria-expanded", "false");
-  }));
 
   try {
     setupPage();
@@ -431,6 +458,8 @@
     if (page.key !== "home") {
       if (state.partners.length || bootstrapElement) renderPartners();
       contentArea.setAttribute("aria-busy", "false");
+    } else {
+      renderHomeSpotlights();
     }
     if (bootstrap.stats) {
       $("metric-total").textContent = formatNumber(page.key === "all" ? bootstrap.stats.total : state.partners.length);
